@@ -21,8 +21,8 @@
 <script src="{{ URL::asset('panel-assets/vendors/js/forms/select/select2.full.min.js') }}"></script>
 
 <!-- File Upload (FilePond) -->
-<script src="https://unpkg.com/filepond/dist/filepond.js"></script>
-<script src="https://unpkg.com/filepond-plugin-image-preview/dist/filepond-plugin-image-preview.js"></script>
+<script src="{{ URL::asset('panel-assets/vendors/filepond/filepond.js') }}"></script>
+<script src="{{ URL::asset('panel-assets/vendors/filepond/filepond-plugin-image-preview.js') }}"></script>
 
 <!-- Tags Input -->
 {{-- <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-tagsinput/0.8.0/bootstrap-tagsinput.min.js"></script> --}}

@@ -5,50 +5,61 @@ $(function () {
         },
     });
 
-    FilePond.registerPlugin(FilePondPluginImagePreview);
+    let pond = null;
+    let thumbnailPond = null;
 
-    let pond, thumbnailPond;
-
-    if (
-        typeof is_one_image_and_multiple_image_status !== "undefined" &&
-        is_one_image_and_multiple_image_status === "is_one_image"
-    ) {
-        const imageInputElement = document.querySelector('input[name="icon"]');
-        pond = FilePond.create(imageInputElement, {
-            allowMultiple: false,
-            instantUpload: false,
-            allowProcess: false,
-        });
-
-        const thumbnailInputElement = document.querySelector(
-            'input[name="thumbnail_image_path"]'
-        );
-        if (thumbnailInputElement) {
-            thumbnailPond = FilePond.create(thumbnailInputElement, {
-                allowMultiple: false,
-                instantUpload: false,
-                allowProcess: false,
-            });
+    if (typeof FilePond !== "undefined") {
+        if (typeof FilePondPluginImagePreview !== "undefined") {
+            FilePond.registerPlugin(FilePondPluginImagePreview);
         }
-    } else {
-        const imageInputElement = document.querySelector(
-            'input[name="photos[]"]'
-        );
-        const thumbnailInputElement = document.querySelector(
-            'input[name="thumbnail_image_path[]"]'
-        );
 
-        pond = FilePond.create(imageInputElement, {
-            allowMultiple: true,
-            instantUpload: false,
-            allowProcess: false,
-        });
+        if (
+            typeof is_one_image_and_multiple_image_status !== "undefined" &&
+            is_one_image_and_multiple_image_status === "is_one_image"
+        ) {
+            const imageInputElement = document.querySelector('input[name="icon"]');
+            if (imageInputElement) {
+                pond = FilePond.create(imageInputElement, {
+                    allowMultiple: false,
+                    instantUpload: false,
+                    allowProcess: false,
+                });
+            }
 
-        thumbnailPond = FilePond.create(thumbnailInputElement, {
-            allowMultiple: true,
-            instantUpload: false,
-            allowProcess: false,
-        });
+            const thumbnailInputElement = document.querySelector(
+                'input[name="thumbnail_image_path"]'
+            );
+            if (thumbnailInputElement) {
+                thumbnailPond = FilePond.create(thumbnailInputElement, {
+                    allowMultiple: false,
+                    instantUpload: false,
+                    allowProcess: false,
+                });
+            }
+        } else {
+            const imageInputElement = document.querySelector(
+                'input[name="photos[]"]'
+            );
+            const thumbnailInputElement = document.querySelector(
+                'input[name="thumbnail_image_path[]"]'
+            );
+
+            if (imageInputElement) {
+                pond = FilePond.create(imageInputElement, {
+                    allowMultiple: true,
+                    instantUpload: false,
+                    allowProcess: false,
+                });
+            }
+
+            if (thumbnailInputElement) {
+                thumbnailPond = FilePond.create(thumbnailInputElement, {
+                    allowMultiple: true,
+                    instantUpload: false,
+                    allowProcess: false,
+                });
+            }
+        }
     }
 
     let $addPoseImagesForm = $("#addEditForm");
@@ -63,7 +74,7 @@ $(function () {
                 typeof is_one_image_and_multiple_image_status !== "undefined" &&
                 is_one_image_and_multiple_image_status == "is_one_image"
             ) {
-                if (pond.getFiles().length > 0) {
+                if (pond && pond.getFiles().length > 0) {
                     formData.append("icon", pond.getFiles()[0].file);
                 }
                 if (thumbnailPond) {
@@ -75,13 +86,13 @@ $(function () {
                     }
                 }
             } else {
-                if (typeof pond !== 'undefined' && pond) {
+                if (pond) {
                     pond.getFiles().forEach((file) => {
                         formData.append("photos[]", file.file);
                     });
                 }
 
-                if (typeof thumbnailPond !== 'undefined' && thumbnailPond) {
+                if (thumbnailPond) {
                     thumbnailPond.getFiles().forEach((file) => {
                         formData.append("thumbnail_image_path[]", file.file);
                     });
@@ -93,7 +104,9 @@ $(function () {
                 .then(function (response) {
                     if ($("#form-method").val() === "add") {
                         $addPoseImagesForm[0].reset();
-                        pond.removeFiles();
+                        if (pond) {
+                            pond.removeFiles();
+                        }
                         if (thumbnailPond) {
                             thumbnailPond.removeFiles();
                         }
