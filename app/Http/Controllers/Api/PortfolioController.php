@@ -38,7 +38,15 @@ class PortfolioController extends Controller
                 $query->where('portfolios.category_id', $request->category_id);
             }
 
-            $portfolios = $query->orderBy('portfolios.name', 'ASC')->get();
+            $portfolios = $query->orderByRaw("
+                CASE
+                    WHEN service_categories.name = 'Makeup & Hairstyle' THEN 1
+                    WHEN service_categories.name = 'Bridal Package' THEN 2
+                    ELSE 3
+                END ASC
+            ")
+                ->orderBy('portfolios.name', 'ASC')
+                ->get();
 
             if ($portfolios->isEmpty()) {
                 return $this->sendError(
