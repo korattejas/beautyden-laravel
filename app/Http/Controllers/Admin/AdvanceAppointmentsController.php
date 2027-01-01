@@ -453,15 +453,25 @@ class AdvanceAppointmentsController extends Controller
                         if (!empty($appointment->services_data) && isset($appointment->services_data['summary']['grand_total'])) {
                             $grandTotal = (float) $appointment->services_data['summary']['grand_total'];
                         }
+
+                        if ($grandTotal <= 1500) {
+                            $defaultPercent = 20;
+                        } elseif ($grandTotal <= 2500) {
+                            $defaultPercent = 25;
+                        } else {
+                            $defaultPercent = 30;
+                        }
+
                         return '<div class="grand-total-generator" data-id="' . $appointment->id . '" data-total="' . $grandTotal . '">
-                                    <span class="fw-bolder">₹' . number_format($grandTotal, 2) . '</span>
-                                    <div class="d-flex align-items-center" style="gap: 4px; margin-top: 4px;">
-                                        <div class="input-group input-group-sm" style="width: 78px; flex-wrap: nowrap;">
-                                            <input type="number" step="0.01" min="0" max="100" class="form-control form-control-sm comp-percent-input" value="25" title="Company %" style="padding: 2px 4px; text-align: center; font-size: 0.8rem;">
-                                            <span class="input-group-text" style="padding: 2px 5px; font-size: 0.75rem;">%</span>
+                                    <div class="total-amount-text">₹' . number_format($grandTotal, 2) . '</div>
+                                    <div class="comp-control-bar">
+                                        <div class="comp-percent-box">
+                                            <input type="number" step="0.01" min="0" max="100" class="comp-percent-input" value="' . $defaultPercent . '" title="Company Percentage">
+                                            <span class="comp-percent-symbol">%</span>
                                         </div>
-                                        <button type="button" class="btn btn-sm btn-primary btn-generate-comp-amount" title="Generate Company Amount" style="padding: 3px 8px; font-size: 0.75rem; white-space: nowrap;">
-                                            Generate
+                                        <button type="button" class="btn-generate-comp-amount" title="Generate Company Amount">
+                                            <i class="bi bi-lightning-charge-fill"></i>
+                                            <span>Generate</span>
                                         </button>
                                     </div>
                                 </div>';

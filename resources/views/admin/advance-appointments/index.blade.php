@@ -367,6 +367,123 @@
         outline: none;
     }
 
+    /* Total Column Percentage Generator */
+    .grand-total-generator {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+        min-width: 145px;
+    }
+    .grand-total-generator .total-amount-text {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #1e293b;
+        line-height: 1.2;
+    }
+    .grand-total-generator .comp-control-bar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 5px;
+        width: 100%;
+    }
+    .grand-total-generator .comp-percent-box {
+        display: inline-flex;
+        align-items: center;
+        background: #f8fafc;
+        border: 1.5px solid #e2e8f0;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: all 0.2s ease;
+    }
+    .grand-total-generator .comp-percent-box:focus-within {
+        border-color: #7367f0;
+        background: #ffffff;
+        box-shadow: 0 0 0 3px rgba(115, 103, 240, 0.12);
+    }
+    .grand-total-generator .comp-percent-input {
+        width: 44px;
+        border: none;
+        background: transparent;
+        padding: 4px 2px 4px 6px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #1e293b;
+        text-align: center;
+        outline: none;
+        -moz-appearance: textfield;
+    }
+    .grand-total-generator .comp-percent-input::-webkit-outer-spin-button,
+    .grand-total-generator .comp-percent-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .grand-total-generator .comp-percent-symbol {
+        padding: 4px 7px 4px 4px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: #7367f0;
+        background: rgba(115, 103, 240, 0.08);
+        user-select: none;
+        line-height: 1.2;
+    }
+    .grand-total-generator .btn-generate-comp-amount {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border: none;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #7367f0 0%, #5e50ee 100%);
+        color: #ffffff;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        white-space: nowrap;
+        box-shadow: 0 2px 6px rgba(115, 103, 240, 0.28);
+        transition: all 0.2s ease;
+    }
+    .grand-total-generator .btn-generate-comp-amount:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(115, 103, 240, 0.38);
+    }
+    .grand-total-generator .btn-generate-comp-amount:active {
+        transform: translateY(0);
+    }
+    .grand-total-generator .btn-generate-comp-amount:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+    @media (max-width: 768px) {
+        .grand-total-generator {
+            min-width: 118px;
+            gap: 4px;
+        }
+        .grand-total-generator .total-amount-text {
+            font-size: 0.88rem;
+        }
+        .grand-total-generator .comp-control-bar {
+            gap: 4px;
+        }
+        .grand-total-generator .comp-percent-input {
+            width: 38px;
+            padding: 3px 2px 3px 4px;
+            font-size: 0.75rem;
+        }
+        .grand-total-generator .comp-percent-symbol {
+            padding: 3px 5px 3px 3px;
+            font-size: 0.72rem;
+        }
+        .grand-total-generator .btn-generate-comp-amount {
+            padding: 4px 8px;
+            font-size: 0.72rem;
+        }
+    }
+
 </style>
 @endsection
 
@@ -1553,7 +1670,7 @@
 
         let calculatedAmount = ((total * percent) / 100).toFixed(2);
         let originalHtml = btn.html();
-        btn.prop('disabled', true).text('...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>');
 
         $.ajax({
             url: '{{ route("admin.advance-appointments.updateAmount") }}',
