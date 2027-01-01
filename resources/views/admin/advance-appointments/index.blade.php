@@ -1536,6 +1536,60 @@
         $("#c-viewAppointmentModal").removeClass("show");
     });
 
+    // Generate Company Amount from Total & Percentage
+    $(document).on('click', '.btn-generate-comp-amount', function(e) {
+        e.stopPropagation();
+        let btn = $(this);
+        let wrapper = btn.closest('.grand-total-generator');
+        let id = wrapper.data('id');
+        let total = parseFloat(wrapper.data('total')) || 0;
+        let percentVal = wrapper.find('.comp-percent-input').val();
+        let percent = parseFloat(percentVal);
+
+        if (percentVal === '' || isNaN(percent) || percent < 0 || percent > 100) {
+            toastr.warning('Please enter a valid percentage between 0 and 100');
+            return;
+        }
+
+        let calculatedAmount = ((total * percent) / 100).toFixed(2);
+        let originalHtml = btn.html();
+        btn.prop('disabled', true).text('...');
+
+        $.ajax({
+            url: '{{ route("admin.advance-appointments.updateAmount") }}',
+            method: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                id: id,
+                amount: calculatedAmount
+            },
+            success: function(response) {
+                if (response.success) {
+                    let amountWrapper = $('#table-advance-appointments .editable-amount-wrapper[data-id="' + id + '"]');
+                    amountWrapper.find('.amount-display').text(response.formatted_amount);
+                    amountWrapper.find('.amount-input').val(calculatedAmount);
+                    toastr.success(response.message);
+                } else {
+                    toastr.error(response.message || 'Failed to update amount');
+                }
+            },
+            error: function() {
+                toastr.error('Failed to update amount');
+            },
+            complete: function() {
+                btn.prop('disabled', false).html(originalHtml);
+            }
+        });
+    });
+
+    $(document).on('keypress', '.comp-percent-input', function(e) {
+        if (e.which == 13) {
+            e.preventDefault();
+            e.stopPropagation();
+            $(this).closest('.grand-total-generator').find('.btn-generate-comp-amount').trigger('click');
+        }
+    });
+
     // Inline edit for Company Amount
     $(document).on('click', '.amount-display', function() {
         let wrapper = $(this).closest('.editable-amount-wrapper');
@@ -1660,7 +1714,7 @@
     // Row click to open view modal
     $('#table-advance-appointments tbody').on('click', 'tr', function (e) {
         // Don't trigger if clicking on action items or inputs
-        if ($(e.target).closest('.dropdown, .amount-input, .amount-display, .badge-payment-type, button, a').length) {
+        if ($(e.target).closest('.dropdown, .amount-input, .amount-display, .badge-payment-type, .grand-total-generator, input, button, a').length) {
             return;
         }
         

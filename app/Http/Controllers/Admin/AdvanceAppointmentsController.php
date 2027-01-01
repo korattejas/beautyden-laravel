@@ -451,9 +451,20 @@ class AdvanceAppointmentsController extends Controller
                     ->addColumn('grand_total', function ($appointment) {
                         $grandTotal = 0;
                         if (!empty($appointment->services_data) && isset($appointment->services_data['summary']['grand_total'])) {
-                            $grandTotal = $appointment->services_data['summary']['grand_total'];
+                            $grandTotal = (float) $appointment->services_data['summary']['grand_total'];
                         }
-                        return '<span class="fw-bolder">₹' . number_format($grandTotal, 2) . '</span>';
+                        return '<div class="grand-total-generator" data-id="' . $appointment->id . '" data-total="' . $grandTotal . '">
+                                    <span class="fw-bolder">₹' . number_format($grandTotal, 2) . '</span>
+                                    <div class="d-flex align-items-center" style="gap: 4px; margin-top: 4px;">
+                                        <div class="input-group input-group-sm" style="width: 78px; flex-wrap: nowrap;">
+                                            <input type="number" step="0.01" min="0" max="100" class="form-control form-control-sm comp-percent-input" value="25" title="Company %" style="padding: 2px 4px; text-align: center; font-size: 0.8rem;">
+                                            <span class="input-group-text" style="padding: 2px 5px; font-size: 0.75rem;">%</span>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-primary btn-generate-comp-amount" title="Generate Company Amount" style="padding: 3px 8px; font-size: 0.75rem; white-space: nowrap;">
+                                            Generate
+                                        </button>
+                                    </div>
+                                </div>';
                     })
                     ->addColumn('company_amount', function ($appointment) {
                         return '<div class="editable-amount-wrapper" data-id="'.$appointment->id.'">
